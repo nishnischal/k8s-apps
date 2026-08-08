@@ -1,0 +1,54 @@
+apiVersion: apps/v1
+kind: Deployment
+
+metadata:
+  name: notes-app-deployment
+  namespace: nginx
+
+spec:
+  replicas: 1
+
+  selector:
+    matchLabels:
+      app: notes-app
+
+  template:
+    metadata:
+      labels:
+        app: notes-app
+
+    spec:
+      containers:
+      - name: notes-app
+        image: nischalojha/notes-app-k8s
+
+        ports:
+        - containerPort: 8000
+        resources: 
+          requests: 
+            cpu: 100m
+            memory: 128Mi
+          limits:
+            cpu: 200m
+            memory: 256Mi
+
+        livenessProbe: 
+          httpGet: 
+            path: /
+            port: 8000
+          
+        env:
+        - name: DB_NAME
+          value: notesdb
+
+        - name: DB_USER
+          value: root
+
+        - name: DB_PASSWORD
+          value: password
+
+        - name: DB_HOST
+          value: mysql-service
+
+        - name: DB_PORT
+          value: "3306"
